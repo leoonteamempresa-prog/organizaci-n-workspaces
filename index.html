@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Productividad - LEOON & DEWIS</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #2d3748;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 30px;
+        }
+
+        .nueva-semana-btn {
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 30px;
+            padding: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .nueva-semana-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            border: none;
+            background: #e2e8f0;
+            color: #4a5568;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .proyecto-hoy {
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .proyecto-leoon {
+            background: linear-gradient(135deg, #fc5c7d 0%, #6a82fb 100%);
+        }
+
+        .proyecto-dewis {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .proyecto-revision {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e2e8f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .progress-fill.leoon {
+            background: linear-gradient(90deg, #fc5c7d 0%, #6a82fb 100%);
+        }
+
+        .progress-fill.dewis {
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .task-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+        }
+
+        .task-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateX(5px);
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .task-meta {
+            font-size: 0.85rem;
+            color: #718096;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-urgente {
+            background: #feb2b2;
+            color: #742a2a;
+        }
+
+        .badge-normal {
+            background: #fbd38d;
+            color: #744210;
+        }
+
+        .badge-leoon {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .badge-dewis {
+            background: #bee3f8;
+            color: #2c5282;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .alert {
+            background: #fed7d7;
+            border-left: 4px solid #f56565;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            color: #742a2a;
+        }
+
+        .alert.success {
+            background: #c6f6d5;
+            border-left-color: #48bb78;
+            color: #22543d;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .video-tracker {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .cliente-videos {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .video-boxes {
+            display: flex;
+            gap: 5px;
+            margin: 10px 0;
+        }
+
+        .video-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .video-box.completado {
+            background: #48bb78;
+            color: white;
+        }
+
+        .video-box.pendiente {
+            background: #e2e8f0;
+            color: #a0aec0;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        const tareasIniciales = [
+            {id: 1, tarea: "Editar Video 3 para Magia Tecno", proyecto: "LEOON", cliente: "Magia Tecno", tipo: "Edición Video", diaAsignado: "Lunes", horasEstimadas: 3, horasReales: 0, prioridad: "Urgente", completado: false, semana: 1, recurrente: false},
+            {id: 2, tarea: "Editar Video 4 para Magia Tecno", proyecto: "LEOON", cliente: "Magia Tecno", tipo: "Edición Video", diaAsignado: "Miércoles", horasEstimadas: 3, horasReales: 0, prioridad: "Urgente", completado: false, semana: 1, recurrente: false},
+            {id: 3, tarea: "Editar Video 5 para Magia Tecno", proyecto: "LEOON", cliente: "Magia Tecno", tipo: "Edición Video", diaAsignado: "Viernes", horasEstimadas: 3, horasReales: 0, prioridad: "Urgente", completado: false, semana: 1, recurrente: false},
+            {id: 4, tarea: "Revisar analytics Vitaléa", proyecto: "LEOON", cliente: "Vitaléa", tipo: "Comunicación", diaAsignado: "Lunes", horasEstimadas: 1, horasReales: 0, prioridad: "Normal", completado: false, semana: 1, recurrente: false},
+            {id: 5, tarea: "Planificar contenido Vitaléa", proyecto: "LEOON", cliente: "Vitaléa", tipo: "Planificación", diaAsignado: "Miércoles", horasEstimadas: 1, horasReales: 0, prioridad: "Normal", completado: false, semana: 1, recurrente: false},
+            {id: 6, tarea: "Desarrollar Login Frontend", proyecto: "DEWIS", cliente: "RemaSer", tipo: "Frontend", diaAsignado: "Martes", horasEstimadas: 3, horasReales: 0, prioridad: "Normal", completado: false, semana: 1, recurrente: false},
+            {id: 7, tarea: "Integrar API Frontend", proyecto: "DEWIS", cliente: "RemaSer", tipo: "Frontend", diaAsignado: "Martes", horasEstimadas: 2, horasReales: 0, prioridad: "Normal", completado: false, semana: 1, recurrente: false},
+            {id: 8, tarea: "Crear endpoints Backend", proyecto: "DEWIS", cliente: "RemaSer", tipo: "Backend", diaAsignado: "Jueves", horasEstimadas: 3, horasReales: 0, prioridad: "Normal", completado: false, semana: 1, recurrente: false},
+            {id: 9, tarea: "Configurar DB Backend", proyecto: "DEWIS", cliente: "RemaSer", tipo: "Backend", diaAsignado: "Jueves", horasEstimadas: 2, horasReales: 0, prioridad: "Normal", completado: false, semana: 1, recurrente: false},
+            {id: 10, tarea: "Testing integración", proyecto: "DEWIS", cliente: "RemaSer", tipo: "Testing", diaAsignado: "Sábado", horasEstimadas: 4, horasReales: 0, prioridad: "Normal", completado: false, semana: 1, recurrente: false},
+            {id: 11, tarea: "Gym Sesión 1", proyecto: "GYM", cliente: "N/A", tipo: "Entrenamiento", diaAsignado: "Martes", horasEstimadas: 1.5, horasReales: 0, prioridad: "Baja", completado: false, semana: 1, recurrente: true},
+            {id: 12, tarea: "Gym Sesión 2", proyecto: "GYM", cliente: "N/A", tipo: "Entrenamiento", diaAsignado: "Jueves", horasEstimadas: 1.5, horasReales: 0, prioridad: "Baja", completado: false, semana: 1, recurrente: true},
+            {id: 13, tarea: "Gym Sesión 3", proyecto: "GYM", cliente: "N/A", tipo: "Entrenamiento", diaAsignado: "Sábado", horasEstimadas: 1.5, horasReales: 0, prioridad: "Baja", completado: false, semana: 1, recurrente: true},
+            {id: 14, tarea: "Revisar métricas semanales", proyecto: "REVISIÓN", cliente: "N/A", tipo: "Revisión", diaAsignado: "Domingo", horasEstimadas: 1, horasReales: 0, prioridad: "Normal", completado: false, semana: 1, recurrente: true},
+            {id: 15, tarea: "Planificar próxima semana", proyecto: "REVISIÓN", cliente: "N/A", tipo: "Planificación", diaAsignado: "Domingo", horasEstimadas: 1, horasReales: 0, prioridad: "Normal", completado: false, semana: 1, recurrente: true}
+        ];
+
+        function App() {
+            const [tareas, setTareas] = useState(() => {
+                const saved = localStorage.getItem('productivityTasks');
+                return saved ? JSON.parse(saved) : tareasIniciales;
+            });
+
+            const [semanaActual, setSemanaActual] = useState(() => {
+                const saved = localStorage.getItem('semanaActual');
+                return saved ? parseInt(saved) : 1;
+            });
+
+            const [vistaActual, setVistaActual] = useState('hoy');
+            const [mostrarModal, setMostrarModal] = useState(false);
+            const [nuevaTarea, setNuevaTarea] = useState({
+                tarea: '', proyecto: 'LEOON', cliente: '', tipo: 'Edición Video',
+                diaAsignado: 'Lunes', horasEstimadas: 0, prioridad: 'Normal', recurrente: false
+            });
+
+            useEffect(() => {
+                localStorage.setItem('productivityTasks', JSON.stringify(tareas));
+            }, [tareas]);
+
+            useEffect(() => {
+                localStorage.setItem('semanaActual', semanaActual.toString());
+            }, [semanaActual]);
+
+            const diaActual = useMemo(() => {
+                const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+                return dias[new Date().getDay()];
+            }, []);
+
+            const proyectoDelDia = useMemo(() => {
+                const mapa = {
+                    'Lunes': 'LEOON', 'Martes': 'DEWIS', 'Miércoles': 'LEOON',
+                    'Jueves': 'DEWIS', 'Viernes': 'LEOON', 'Sábado': 'DEWIS', 'Domingo': 'REVISIÓN'
+                };
+                return mapa[diaActual];
+            }, [diaActual]);
+
+            const tareasHoy = useMemo(() => {
+                return tareas.filter(t => t.diaAsignado === diaActual && t.semana === semanaActual);
+            }, [tareas, diaActual, semanaActual]);
+
+            const tareasSemanaActual = useMemo(() => {
+                return tareas.filter(t => t.semana === semanaActual);
+            }, [tareas, semanaActual]);
+
+            const metricas = useMemo(() => {
+                const completadas = tareasSemanaActual.filter(t => t.completado);
+                const horasLeoon = completadas.filter(t => t.proyecto === 'LEOON').reduce((sum, t) => sum + (t.horasReales || 0), 0);
+                const horasDewis = completadas.filter(t => t.proyecto === 'DEWIS').reduce((sum, t) => sum + (t.horasReales || 0), 0);
+                const horasGym = completadas.filter(t => t.proyecto === 'GYM').reduce((sum, t) => sum + (t.horasReales || 0), 0);
+                const totalHoras = horasLeoon + horasDewis;
+                const porcentajeLeoon = totalHoras > 0 ? (horasLeoon / totalHoras * 100) : 0;
+                const porcentajeDewis = totalHoras > 0 ? (horasDewis / totalHoras * 100) : 0;
+                const balanceado = porcentajeLeoon >= 45 && porcentajeLeoon <= 55 && porcentajeDewis >= 45 && porcentajeDewis <= 55;
+                const gymCompletadas = completadas.filter(t => t.proyecto === 'GYM').length;
+                
+                const videosLeoon = tareas.filter(t => t.proyecto === 'LEOON' && t.tipo === 'Edición Video');
+                const clientesVideos = {};
+                videosLeoon.forEach(video => {
+                    if (!clientesVideos[video.cliente]) {
+                        clientesVideos[video.cliente] = { total: 0, completados: 0 };
+                    }
+                    clientesVideos[video.cliente].total++;
+                    if (video.completado) clientesVideos[video.cliente].completados++;
+                });
+                
+                return {
+                    horasLeoon, horasDewis, horasGym, totalHoras,
+                    porcentajeLeoon: porcentajeLeoon.toFixed(1),
+                    porcentajeDewis: porcentajeDewis.toFixed(1),
+                    balanceado,
+                    tareasCompletadas: completadas.length,
+                    tareasTotales: tareasSemanaActual.length,
+                    gymCompletadas,
+                    clientesVideos
+                };
+            }, [tareasSemanaActual, tareas]);
+
+            const toggleTarea = (id) => {
+                const tarea = tareas.find(t => t.id === id);
+                if (tarea.completado) {
+                    setTareas(tareas.map(t => t.id === id ? { ...t, completado: false, horasReales: 0 } : t));
+                } else {
+                    const horas = prompt(`¿Cuántas horas trabajaste en: "${tarea.tarea}"?`, tarea.horasEstimadas);
+                    if (horas !== null) {
+                        setTareas(tareas.map(t => t.id === id ? { ...t, completado: true, horasReales: parseFloat(horas) || 0 } : t));
+                    }
+                }
+            };
+
+            const iniciarNuevaSemana = () => {
+                if (!confirm('¿Iniciar nueva semana? Esto creará tareas basadas en pendientes y recurrentes.')) return;
+
+                const nuevaSemana = semanaActual + 1;
+                const tareasPendientes = tareas.filter(t => t.semana === semanaActual && !t.completado && !t.recurrente);
+                const tareasRecurrentes = tareas.filter(t => t.recurrente);
+                let nuevoId = Math.max(...tareas.map(t => t.id)) + 1;
+                
+                const nuevasTareas = [
+                    ...tareasPendientes.map(t => ({...t, id: nuevoId++, semana: nuevaSemana, completado: false, horasReales: 0})),
+                    ...tareasRecurrentes.map(t => ({...t, id: nuevoId++, semana: nuevaSemana, completado: false, horasReales: 0}))
+                ];
+                
+                setTareas([...tareas, ...nuevasTareas]);
+                setSemanaActual(nuevaSemana);
+                alert(`✅ Semana ${nuevaSemana} iniciada!\n${tareasPendientes.length} pendientes + ${tareasRecurrentes.length} recurrentes`);
+            };
+
+            const agregarTarea = (e) => {
+                e.preventDefault();
+                const nuevaTareaCompleta = {
+                    ...nuevaTarea,
+                    id: Math.max(...tareas.map(t => t.id)) + 1,
+                    horasReales: 0,
+                    completado: false,
+                    semana: semanaActual
+                };
+                setTareas([...tareas, nuevaTareaCompleta]);
+                setMostrarModal(false);
+                setNuevaTarea({tarea: '', proyecto: 'LEOON', cliente: '', tipo: 'Edición Video', diaAsignado: 'Lunes', horasEstimadas: 0, prioridad: 'Normal', recurrente: false});
+            };
+
+            return (
+                <div className="container">
+                    <h1>🎯 Mi Sistema de Productividad</h1>
+                    <p className="subtitle">LEOON TEAM & DEWIS SOLUTIONS - Semana {semanaActual}</p>
+
+                    {diaActual === 'Domingo' && (
+                        <button className="nueva-semana-btn" onClick={iniciarNuevaSemana}>
+                            🚀 INICIAR NUEVA SEMANA
+                        </button>
+                    )}
+
+                    <div className={`proyecto-hoy proyecto-${proyectoDelDia.toLowerCase()}`}>
+                        {proyectoDelDia === 'LEOON' && '🎬'} 
+                        {proyectoDelDia === 'DEWIS' && '💻'}
+                        {proyectoDelDia === 'REVISIÓN' && '📊'}
+                        {' '}HOY ES {diaActual.toUpperCase()} - DÍA {proyectoDelDia}
+                    </div>
+
+                    {!metricas.balanceado && metricas.totalHoras > 0 && (
+                        <div className="alert">
+                            ⚠️ Desbalanceado: LEOON {metricas.porcentajeLeoon}% vs DEWIS {metricas.porcentajeDewis}%
+                        </div>
+                    )}
+
+                    {metricas.balanceado && metricas.totalHoras > 0 && (
+                        <div className="alert success">
+                            ✅ Balanceado: {metricas.porcentajeLeoon}% / {metricas.porcentajeDewis}%
+                        </div>
+                    )}
+
+                    <div className="dashboard-grid">
+                        <div className="card">
+                            <h3>⏱️ Horas Trabajadas</h3>
+                            <div className="stat-number">{metricas.totalHoras.toFixed(1)}h</div>
+                            <div style={{fontSize: '0.9rem', color: '#718096'}}>Meta: ~30h semanal</div>
+                        </div>
+
+                        <div className="card">
+                            <h3>✅ Tareas Completadas</h3>
+                            <div className="stat-number">{metricas.tareasCompletadas}/{metricas.tareasTotales}</div>
+                            <div className="progress-bar">
+                                <div className="progress-fill" style={{width: `${(metricas.tareasCompletadas/metricas.tareasTotales*100)}%`}}>
+                                    {((metricas.tareasCompletadas/metricas.tareasTotales*100) || 0).toFixed(0)}%
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="card">
+                            <h3>💪 Gym Esta Semana</h3>
+                            <div className="stat-number">{metricas.gymCompletadas}/3</div>
+                        </div>
+                    </div>
+
+                    <div className="card" style={{marginBottom: '20px'}}>
+                        <h3>⚖️ Balance de Proyectos</h3>
+                        
+                        <div style={{marginBottom: '20px'}}>
+                            <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: '5px'}}>
+                                <span>🎬 LEOON</span>
+                                <span><strong>{metricas.horasLeoon.toFixed(1)}h</strong> ({metricas.porcentajeLeoon}%)</span>
+                            </div>
+                            <div className="progress-bar">
+                                <div className="progress-fill leoon" style={{width: `${metricas.porcentajeLeoon}%`}}>
+                                    {metricas.porcentajeLeoon}%
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: '5px'}}>
+                                <span>💻 DEWIS</span>
+                                <span><strong>{metricas.horasDewis.toFixed(1)}h</strong> ({metricas.porcentajeDewis}%)</span>
+                            </div>
+                            <div className="progress-bar">
+                                <div className="progress-fill dewis" style={{width: `${metricas.porcentajeDewis}%`}}>
+                                    {metricas.porcentajeDewis}%
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="tabs">
+                        <button className={`tab ${vistaActual === 'hoy' ? 'active' : ''}`} onClick={() => setVistaActual('hoy')}>📍 Hoy</button>
+                        <button className={`tab ${vistaActual === 'semana' ? 'active' : ''}`} onClick={() => setVistaActual('semana')}>📅 Semana</button>
+                        <button className={`tab ${vistaActual === 'videos' ? 'active' : ''}`} onClick={() => setVistaActual('videos')}>🎬 Videos</button>
+                        <button className={`tab ${vistaActual === 'dewis' ? 'active' : ''}`} onClick={() => setVistaActual('dewis')}>💻 DEWIS</button>
+                    </div>
+
+                    {vistaActual === 'hoy' && (
+                        <div>
+                            <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: '20px'}}>
+                                <h2>Tareas de {diaActual}</h2>
+                                <button className="btn btn-primary" onClick={() => setMostrarModal(true)}>➕ Nueva</button>
+                            </div>
+                            
+                            {tareasHoy.length === 0 ? (
+                                <div style={{textAlign: 'center', padding: '40px', color: '#a0aec0'}}>
+                                    🎉 Sin tareas hoy
+                                </div>
+                            ) : (
+                                tareasHoy.map(tarea => (
+                                    <div key={tarea.id} className={`task-item ${tarea.completado ? 'completed' : ''}`}>
+                                        <input type="checkbox" className="task-checkbox" checked={tarea.completado} onChange={() => toggleTarea(tarea.id)} />
+                                        <div className="task-content">
+                                            <div className="task-title">{tarea.tarea}</div>
+                                            <div className="task-meta">
+                                                <span className={`badge badge-${tarea.proyecto.toLowerCase()}`}>{tarea.proyecto}</span>
+                                                <span className={`badge badge-${tarea.prioridad.toLowerCase()}`}>{tarea.prioridad}</span>
+                                                <span>{tarea.cliente}</span>
+                                                <span>⏱️ {tarea.horasEstimadas}h</span>
+                                                {tarea.completado && <span>✅ {tarea.horasReales}h</span>}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    )}
+
+                    {vistaActual === 'semana' && (
+                        <div>
+                            <h2>Semana {semanaActual}</h2>
+                            {['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].map(dia => {
+                                const tareasDia = tareasSemanaActual.filter(t => t.diaAsignado === dia);
+                                return (
+                                    <div key={dia} style={{marginBottom: '30px'}}>
+                                        <h3>{dia}</h3>
+                                        {tareasDia.length === 0 ? (
+                                            <p style={{color: '#a0aec0'}}>Sin tareas</p>
+                                        ) : (
+                                            tareasDia.map(t => (
+                                                <div key={t.id} className={`task-item ${t.completado ? 'completed' : ''}`}>
+                                                    <input type="checkbox" className="task-checkbox" checked={t.completado} onChange={() => toggleTarea(t.id)} />
+                                                    <div className="task-content">
+                                                        <div className="task-title">{t.tarea}</div>
+                                                        <div className="task-meta">
+                                                            <span className={`badge badge-${t.proyecto.toLowerCase()}`}>{t.proyecto}</span>
+                                                            <span>{t.cliente}</span>
+                                                            <span>⏱️ {t.horasEstimadas}h</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+
+                    {vistaActual === 'videos' && (
+                        <div>
+                            <h2>🎬 Videos LEOON</h2>
+                            <div className="video-tracker">
+                                {Object.entries(metricas.clientesVideos).map(([cliente, datos]) => (
+                                    <div key={cliente} className="cliente-videos">
+                                        <h4>👤 {cliente}</h4>
+                                        <div className="video-boxes">
+                                            {Array.from({length: datos.total}).map((_, i) => (
+                                                <div key={i} className={`video-box ${i < datos.completados ? 'completado' : 'pendiente'}`}>
+                                                    {i < datos.completados ? '✓' : i + 1}
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <p style={{marginTop: '10px', color: '#718096'}}>
+                                            <strong>{datos.completados}/{datos.total}</strong> ({((datos.completados/datos.total*100) || 0).toFixed(0)}%)
+                                        </p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {vistaActual === 'dewis' && (
+                        <div>
+                            <h2>💻 DEWIS - RemaSer</h2>
+                            {['Frontend', 'Backend', 'Testing'].map(tipo => {
+                                const tareasTipo = tareasSemanaActual.filter(t => t.proyecto === 'DEWIS' && t.tipo === tipo);
+                                const completadas = tareasTipo.filter(t => t.completado).length;
+                                
+                                return (
+                                    <div key={tipo} style={{marginBottom: '30px'}}>
+                                        <h3>{tipo} ({completadas}/{tareasTipo.length})</h3>
+                                        {tareasTipo.map(t => (
+                                            <div key={t.id} className={`task-item ${t.completado ? 'completed' : ''}`}>
+                                                <input type="checkbox" className="task-checkbox" checked={t.completado} onChange={() => toggleTarea(t.id)} />
+                                                <div className="task-content">
+                                                    <div className="task-title">{t.tarea}</div>
+                                                    <div className="task-meta">
+                                                        <span>{t.diaAsignado}</span>
+                                                        <span>⏱️ {t.horasEstimadas}h</span>
+                                                        {t.completado && <span>✅ {t.horasReales}h</span>}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+
+                    {mostrarModal && (
+                        <div className="modal" onClick={() => setMostrarModal(false)}>
+                            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                                <h2>➕ Nueva Tarea</h2>
+                                <form onSubmit={agregarTarea}>
+                                    <div className="form-group">
+                                        <label>Tarea:</label>
+                                        <input type="text" required value={nuevaTarea.tarea} onChange={(e) => setNuevaTarea({...nuevaTarea, tarea: e.target.value})} />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Proyecto:</label>
+                                        <select value={nuevaTarea.proyecto} onChange={(e) => setNuevaTarea({...nuevaTarea, proyecto: e.target.value})}>
+                                            <option value="LEOON">🎬 LEOON</option>
+                                            <option value="DEWIS">💻 DEWIS</option>
+                                            <option value="GYM">💪 GYM</option>
+                                        </select>
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Cliente:</label>
+                                        <input type="text" value={nuevaTarea.cliente} onChange={(e) => setNuevaTarea({...nuevaTarea, cliente: e.target.value})} />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Día:</label>
+                                        <select value={nuevaTarea.diaAsignado} onChange={(e) => setNuevaTarea({...nuevaTarea, diaAsignado: e.target.value})}>
+                                            {['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].map(d => <option key={d} value={d}>{d}</option>)}
+                                        </select>
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Horas:</label>
+                                        <input type="number" step="0.5" required value={nuevaTarea.horasEstimadas} onChange={(e) => setNuevaTarea({...nuevaTarea, horasEstimadas: parseFloat(e.target.value)})} />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>
+                                            <input type="checkbox" checked={nuevaTarea.recurrente} onChange={(e) => setNuevaTarea({...nuevaTarea, recurrente: e.target.checked})} />
+                                            {' '}Recurrente
+                                        </label>
+                                    </div>
+                                    <div style={{display: 'flex', gap: '10px'}}>
+                                        <button type="submit" className="btn btn-primary" style={{flex: 1}}>Agregar</button>
+                                        <button type="button" className="btn" style={{flex: 1, background: '#e2e8f0'}} onClick={() => setMostrarModal(false)}>Cancelar</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
